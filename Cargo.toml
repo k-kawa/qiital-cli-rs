@@ -1,0 +1,38 @@
+[package]
+name = "qiita-cli"
+version = "1.13.0"
+edition = "2024"
+description = "Rust implementation of Qiita CLI — single-binary, drop-in compatible with increments/qiita-cli"
+license = "MIT"
+repository = "https://github.com/k-kawa/qiital-cli-rs"
+
+[[bin]]
+name = "qiita"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+dirs = "6"
+dotenvy = "0.15"
+futures-util = "0.3"
+notify = "8"
+open = "5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "sync", "time"] }
+urlencoding = "2"
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
