@@ -286,24 +286,22 @@ impl QiitaSlide {
 pub fn check_slide_frontmatter_type(data: &Mapping) -> Vec<String> {
     let mut errors = Vec::new();
 
-    if let Some(v) = get_key(data, "title")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(get_key(data, "title"), Some(Value::Null | Value::String(_))) {
         errors.push("titleは文字列で入力してください".to_string());
     }
-    if let Some(v) = get_key(data, "id")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(get_key(data, "id"), Some(Value::Null | Value::String(_))) {
         errors.push("idは文字列で入力してください".to_string());
     }
-    if let Some(v) = get_key(data, "updated_at")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(
+        get_key(data, "updated_at"),
+        Some(Value::Null | Value::String(_))
+    ) {
         errors.push("updated_atは文字列で入力してください".to_string());
     }
-    if let Some(v) = get_key(data, "description")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(
+        get_key(data, "description"),
+        Some(Value::Null | Value::String(_))
+    ) {
         errors.push("descriptionは文字列で入力してください".to_string());
     }
     if let Some(v) = get_key(data, "ignorePublish")
@@ -335,7 +333,7 @@ pub fn validate_slide(slide: &QiitaSlide) -> Vec<String> {
     if slide.title.is_empty() {
         errors.push("タイトルを入力してください".to_string());
     }
-    if slide.raw_body.trim().is_empty() {
+    if slide.raw_body.is_empty() {
         errors.push("本文を入力してください".to_string());
     }
     errors

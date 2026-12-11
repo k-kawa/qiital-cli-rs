@@ -272,13 +272,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .qc-path-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 1;
   min-width: 0;
   font-size: 13px;
   color: var(--qc-text-muted);
@@ -289,13 +290,14 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 520px;
+  min-width: 0;
 }
 
 .qc-header-actions {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .qc-content-wrap {

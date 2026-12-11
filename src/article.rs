@@ -310,9 +310,7 @@ pub fn check_frontmatter_type(data: &Mapping) -> Vec<String> {
     let mut errors = Vec::new();
 
     // title: null or string
-    if let Some(v) = get_key(data, "title")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(get_key(data, "title"), Some(Value::Null | Value::String(_))) {
         errors.push("titleは文字列で入力してください".to_string());
     }
 
@@ -327,23 +325,23 @@ pub fn check_frontmatter_type(data: &Mapping) -> Vec<String> {
     }
 
     // updated_at: null or string
-    if let Some(v) = get_key(data, "updated_at")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(
+        get_key(data, "updated_at"),
+        Some(Value::Null | Value::String(_))
+    ) {
         errors.push("updated_atは文字列で入力してください".to_string());
     }
 
     // id: null or string
-    if let Some(v) = get_key(data, "id")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(get_key(data, "id"), Some(Value::Null | Value::String(_))) {
         errors.push("idは文字列で入力してください".to_string());
     }
 
     // organization_url_name: null or string
-    if let Some(v) = get_key(data, "organization_url_name")
-        && !matches!(v, Value::Null | Value::String(_))
-    {
+    if !matches!(
+        get_key(data, "organization_url_name"),
+        Some(Value::Null | Value::String(_))
+    ) {
         errors.push("organization_url_nameは文字列で入力してください".to_string());
     }
 
@@ -378,7 +376,7 @@ pub fn validate_item(item: &QiitaItem) -> Vec<String> {
     if item.title.is_empty() {
         errors.push("タイトルを入力してください".to_string());
     }
-    if item.raw_body.trim().is_empty() {
+    if item.raw_body.is_empty() {
         errors.push("本文を入力してください".to_string());
     }
     if item.tags.iter().any(|t| t.is_empty()) {

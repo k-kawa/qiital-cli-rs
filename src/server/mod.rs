@@ -315,7 +315,7 @@ mod tests {
             .unwrap();
         assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 
-        // Emoji redirect
+        // Emoji redirect (302 Found, matching Express res.redirect)
         let resp = app
             .oneshot(
                 Request::builder()
@@ -325,7 +325,7 @@ mod tests {
             )
             .await
             .unwrap();
-        assert_eq!(resp.status(), StatusCode::TEMPORARY_REDIRECT);
+        assert_eq!(resp.status(), StatusCode::FOUND);
         assert_eq!(
             resp.headers().get(header::LOCATION).unwrap(),
             "https://cdn.qiita.com/emoji/unicode/1f600.png"

@@ -71,6 +71,45 @@ fn parse_yaml_mapping(yaml_str: &str) -> Mapping {
     }
 }
 
+/// Indents YAML sequence items under mapping keys by 2 spaces to match `js-yaml` / `gray-matter`.
+fn indent_yaml_sequences(yaml: &str) -> String {
+    let lines: Vec<&str> = yaml.lines().collect();
+    let mut out = String::with_capacity(yaml.len() + 16);
+    let mut active_seq_base: Option<usize> = None;
+
+    for (idx, line) in lines.iter().enumerate() {
+        let trimmed = line.trim_start();
+        let leading = line.len() - trimmed.len();
+
+        if let Some(base) = active_seq_base {
+            if (trimmed.starts_with("- ") && leading == base) || leading > base {
+                out.push_str("  ");
+                out.push_str(line);
+                out.push('\n');
+                continue;
+            } else {
+                active_seq_base = None;
+            }
+        }
+
+        if trimmed.ends_with(':') && !trimmed.starts_with("- ") {
+            // Only activate if the very next line is a sequence item at the same indent
+            if let Some(next_line) = lines.get(idx + 1) {
+                let next_trimmed = next_line.trim_start();
+                let next_leading = next_line.len() - next_trimmed.len();
+                if next_trimmed.starts_with("- ") && next_leading == leading {
+                    active_seq_base = Some(leading);
+                }
+            }
+        }
+
+        out.push_str(line);
+        out.push('\n');
+    }
+
+    out
+}
+
 /// Serializes YAML frontmatter and body in `gray-matter` `matter.stringify` format.
 pub fn stringify_matter(body: &str, data: &Mapping) -> Result<String, serde_yaml::Error> {
     if data.is_empty() {
@@ -79,10 +118,11 @@ pub fn stringify_matter(body: &str, data: &Mapping) -> Result<String, serde_yaml
     let yaml = serde_yaml::to_string(&Value::Mapping(data.clone()))?;
     // serde_yaml may emit a leading `---\n` in some cases; strip if present
     let yaml_clean = yaml.strip_prefix("---\n").unwrap_or(&yaml);
-    let mut out = String::with_capacity(yaml_clean.len() + body.len() + 16);
+    let yaml_indented = indent_yaml_sequences(yaml_clean);
+    let mut out = String::with_capacity(yaml_indented.len() + body.len() + 16);
     out.push_str("---\n");
-    out.push_str(yaml_clean);
-    if !yaml_clean.ends_with('\n') {
+    out.push_str(&yaml_indented);
+    if !yaml_indented.ends_with('\n') {
         out.push('\n');
     }
     out.push_str("---\n");

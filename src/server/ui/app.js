@@ -229,7 +229,7 @@ async function fetchSidebarData() {
 
 function attachMarpShadow(container, html, css) {
   const shadow = container.shadowRoot || container.attachShadow({ mode: "open" });
-  shadow.innerHTML = `<style>${css}</style><div class="marp-slide-container">${html}</div>`;
+  shadow.innerHTML = `<style>:host, .marp-slide-container { width: 100%; height: 100%; display: block; }\n${css}</style><div class="marp-slide-container">${html}</div>`;
 }
 
 async function renderMainContent(mainEl) {

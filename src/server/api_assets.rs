@@ -3,13 +3,24 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Redirect, Response};
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
 use crate::server::AppState;
 
 const EMBEDDED_README: &str = include_str!("../../README.md");
+
+fn redirect_found(url: &str) -> Response {
+    match HeaderValue::from_str(url) {
+        Ok(loc) => (StatusCode::FOUND, [(header::LOCATION, loc)]).into_response(),
+        Err(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "message": "Invalid redirect URL" })),
+        )
+            .into_response(),
+    }
+}
 
 pub async fn get_readme(State(state): State<Arc<AppState>>) -> Response {
     match state.api.preview(EMBEDDED_README).await {
@@ -42,12 +53,12 @@ pub async fn redirect_asset(
     if let Ok(override_url) = env::var(env_key)
         && !override_url.is_empty()
     {
-        return Redirect::temporary(&override_url).into_response();
+        return redirect_found(&override_url);
     }
 
     match state.get_asset_urls().await {
         Ok(map) => match map.get(asset_key) {
-            Some(url) => Redirect::temporary(url).into_response(),
+            Some(url) => redirect_found(url),
             None => (
                 StatusCode::NOT_FOUND,
                 Json(json!({ "message": "Not found" })),
@@ -64,5 +75,5 @@ pub async fn redirect_asset(
 
 pub async fn redirect_emoji(Path(q): Path<String>) -> Response {
     let clean = q.trim_start_matches('/');
-    Redirect::temporary(&format!("https://cdn.qiita.com/emoji/{clean}")).into_response()
+    redirect_found(&format!("https://cdn.qiita.com/emoji/{clean}"))
 }
