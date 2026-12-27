@@ -32,15 +32,9 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
 
   test:
-    name: Test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
-    runs-on: ${{ matrix.os }}
+    name: Test
+    # macOS and Windows are only built when a version tag is pushed (release.yml).
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
